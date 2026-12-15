@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>블로그 초안 버디</title>
+<style>
+@font-face { font-family: "Gmarket"; src: url("/static/GmarketSansMedium.otf") format("opentype"); font-weight: 500; }
+@font-face { font-family: "Gmarket"; src: url("/static/GmarketSansBold.otf") format("opentype"); font-weight: 700; }
+@font-face { font-family: "Pretendard"; src: url("/static/PretendardVariable.ttf") format("truetype"); font-weight: 100 900; }
+:root {
+  --bg: #F5F0E8; --ink: #1F1E1D; --muted: #7A746C; --line: #E2D8C8;
+  --orange: #D97757; --orange-dark: #B0573A; --tint: #F3DFD3; --ok: #3E7A4D;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 14px/1.5 "Pretendard", sans-serif;
+  display: flex; flex-direction: column; padding: 22px 30px 18px; gap: 18px;
+  min-width: 760px;
+}
+button, select { font: inherit; color: inherit; }
+
+header { display: flex; align-items: center; gap: 22px; }
+#buddy { width: 154px; height: 91px; flex: none; overflow: visible; shape-rendering: crispEdges; }
+#buddy .ground { shape-rendering: geometricPrecision; }
+.title { font: 500 13px "Gmarket"; color: var(--muted); letter-spacing: .02em; }
+.title b { color: var(--orange); font-weight: 500; margin-left: 6px; }
+#say { font: 700 24px/1.3 "Gmarket"; margin: 6px 0 4px; }
+.meta { display: flex; align-items: baseline; gap: 14px; min-height: 20px; }
+#timer { font: 500 13px "Gmarket"; color: var(--muted); font-variant-numeric: tabular-nums; }
+.link {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: 700 13px "Gmarket"; color: var(--orange-dark); text-decoration: underline; text-underline-offset: 3px;
+}
+#why { margin: 0 0 12px; font-size: 12.5px; line-height: 1.6; max-height: 34%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#why .head { display: flex; justify-content: space-between; font: 700 13px "Gmarket"; margin-bottom: 2px; }
+#why .head small { font: 400 11.5px "Pretendard"; color: var(--muted); }
+#why ul { list-style: none; margin: 0; padding: 0; }
+#why li { word-break: keep-all; }
+#why .now, #why .warn { color: var(--orange-dark); font-weight: 600; }
+#why .slow { color: var(--muted); padding-left: 10px; }
+#why .sub { font-weight: 600; margin-top: 4px; }
+
+.target { display: flex; align-items: center; gap: 14px; }
+.target label { font: 700 14px "Gmarket"; flex: none; }
+#pick {
+  flex: 1; min-width: 0; padding: 9px 12px; border: 2px solid var(--ink); border-radius: 10px;
+  background: #FFFBF5; font-weight: 500; cursor: pointer;
+}
+
+.steps { --gap: 26px; position: relative; display: grid; grid-template-columns: 1fr 1.5fr 1fr 1.15fr; gap: var(--gap); }
+.steps::before {
+  content: ""; position: absolute; top: 15px; left: 16px; right: calc((100% - 3 * var(--gap)) * 1.15 / 4.65 - 16px);
+  border-top: 2px dashed var(--line);
+}
+.step { position: relative; }
+.num {
+  position: relative; display: inline-block; font: 700 22px/30px "Gmarket"; color: var(--orange);
+  background: var(--bg); padding-right: 10px;
+}
+.btn {
+  display: block; width: 100%; margin-top: 8px; padding: 14px 10px 12px;
+  font: 700 16px "Gmarket"; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  border: 2px solid var(--ink); border-bottom-width: 5px;
+  transition: transform .06s, border-bottom-width .06s;
+}
+.btn:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 2px; margin-bottom: 3px; }
+.btn.primary { background: var(--orange); color: #FFF8F2; }
+.btn.primary:hover:not(:disabled) { background: #E0835F; }
+.btn.plain { background: #FFFBF5; }
+.btn.plain:hover:not(:disabled) { background: #FFF3E6; }
+.btn:disabled { opacity: .38; cursor: not-allowed; }
+.hint { margin: 8px 4px 0; font-size: 12.5px; color: var(--muted); min-height: 38px; }
+#pv { margin: 8px 4px 0; font-size: 12.5px; color: var(--muted); min-height: 38px; }
+#pv .t { color: var(--ink); font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#pv .m { margin: 2px 0 4px; font-variant-numeric: tabular-nums; }
+#pv ul { margin: 0 0 4px; padding: 0; list-style: none; }
+#pv .h { max-height: 76px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#pv li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pv .h li::before { content: "· "; color: var(--orange-dark); font-weight: 700; }
+#pv .i li { font: 11.5px/1.5 "Cascadia Mono", Consolas, "Pretendard", monospace; }
+#stop {
+  position: absolute; top: 2px; right: 0; padding: 3px 0 3px 10px; background: var(--bg); border: 0; background: none; cursor: pointer;
+  font: 700 13px "Gmarket"; color: var(--orange-dark); text-decoration: underline; text-underline-offset: 3px;
+}
+
+.tabs { display: flex; align-items: flex-end; gap: 26px; margin-bottom: -6px; border-bottom: 2px solid var(--line); }
+.tabs button {
+  background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 2px 0 8px;
+  font: 700 14px "Gmarket"; color: var(--muted); cursor: pointer;
+}
+.tabs button:hover { color: var(--ink); }
+.tabs button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; border-radius: 3px; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--orange); }
+.tabs .live { font: 500 12px "Gmarket"; color: var(--orange-dark); margin-left: 6px; }
+.tabs .back { margin-left: auto; padding-bottom: 9px; font-size: 12px; color: var(--muted); visibility: hidden; }
+body.plan-open .tabs .back { visibility: visible; }
+.split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 34px; }
+.pane { display: flex; flex-direction: column; min-height: 0; }
+.pane h2 { font: 700 14px "Gmarket"; margin: 0 0 8px; white-space: nowrap; display: flex; justify-content: space-between; gap: 10px; }
+.pane h2 small { font: 400 11.5px "Pretendard"; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; border-top: 2px solid var(--ink); }
+
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th { position: sticky; top: 0; background: var(--bg); text-align: left; font: 500 12px "Gmarket"; color: var(--muted); padding: 8px 6px 6px; }
+td { padding: 7px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+th:nth-child(1), td:nth-child(1) { width: 66px; }
+th:nth-child(3), td:nth-child(3) { width: 34%; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: #FBF4EA; }
+tbody tr.on td { background: var(--tint); }
+tbody tr.on td:first-child { font-weight: 700; }
+.st-wait { color: var(--muted); }
+.st-draft { color: var(--orange-dark); font-weight: 600; }
+.st-up { color: var(--ok); font-weight: 600; }
+
+#plan { display: none; grid-template-columns: minmax(0, .85fr) minmax(0, 1.4fr); }
+body.plan-open #plan { display: grid; }
+body.plan-open #main { display: none; }
+body.plan-open #pv { height: 0; min-height: 0; margin: 0; overflow: hidden; visibility: hidden; }
+.doc { padding: 10px 14px 16px 0; font-size: 13.5px; line-height: 1.75; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.doc .none { color: var(--muted); }
+.doc .sec { font: 700 12.5px "Gmarket"; color: var(--orange-dark); margin: 16px 0 2px; }
+.doc .sec:first-child { margin-top: 0; }
+.doc dl { margin: 0; }
+.doc dt { font: 500 12px "Gmarket"; color: var(--muted); margin-top: 8px; }
+.doc dd { margin: 0; word-break: keep-all; }
+.doc .doc-title { font: 700 17px/1.5 "Gmarket"; margin: 0 0 12px; word-break: keep-all; }
+.doc h3 { font: 700 15px/1.5 "Gmarket"; margin: 22px 0 6px; word-break: keep-all; }
+.doc h4 { font: 700 13.5px/1.5 "Gmarket"; margin: 16px 0 4px; }
+.doc p { margin: 0 0 10px; white-space: pre-line; word-break: keep-all; }
+.doc ul, .doc ol { margin: 0 0 10px; padding-left: 20px; }
+.doc li { word-break: keep-all; }
+.doc code { font: 12px "Cascadia Mono", Consolas, "Pretendard", monospace; color: var(--orange-dark); }
+.doc pre { margin: 0 0 12px; padding: 2px 0 2px 12px; border-left: 3px solid var(--line); white-space: pre-wrap; word-break: break-all; font: 12px/1.6 "Cascadia Mono", Consolas, "Pretendard", monospace; }
+.doc .a { color: var(--orange-dark); text-decoration: underline dotted; text-underline-offset: 3px; }
+.doc .fig { margin: 12px 0 0; font: 11.5px/1.5 "Cascadia Mono", Consolas, "Pretendard", monospace; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc .cap { margin: 0 0 12px; font-size: 12.5px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
+.doc table { table-layout: auto; font-size: 12.5px; line-height: 1.6; margin: 0 0 14px; }
+.doc table th, .doc table td { width: auto; position: static; white-space: normal; overflow: visible; text-overflow: clip; vertical-align: top; padding: 6px 8px 6px 0; word-break: keep-all; }
+.doc table th { font: 700 12px "Pretendard"; color: var(--ink); border-bottom: 2px solid var(--ink); }
+
+#log { list-style: none; margin: 0; padding: 8px 0 0; font: 12.5px/1.6 "Pretendard", sans-serif; font-variant-numeric: tabular-nums; }
+#log li { padding: 1px 0; white-space: pre-wrap; word-break: break-all; }
+#log .tool { color: var(--orange-dark); font-family: "Cascadia Mono", Consolas, "Pretendard", monospace; font-size: 12px; }
+#log .info { color: var(--muted); }
+#log .warn { color: var(--orange-dark); font-weight: 700; }
+#log .empty { color: var(--muted); font-family: "Pretendard"; }
+#result { white-space: pre-wrap; margin: 12px 0 4px; font-size: 13.5px; }
+#result:empty { display: none; }
+#result::before { content: "결과"; display: block; font: 700 13px "Gmarket"; margin-bottom: 4px; }
+
+/* mascot */
+#buddy .eyes, #buddy .sweat, #buddy .crumbs { display: none; }
+#buddy[data-face="n"] .e-n, #buddy[data-face="h"] .e-h, #buddy[data-face="x"] .e-x { display: inline; }
+#buddy[data-face="x"] .sweat, #buddy.work .crumbs { display: inline; }
+#buddy .ground, .e-n { transform-box: fill-box; transform-origin: center; }
+.e-n { animation: blink 4.2s infinite; }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.15); } }
+.breath { animation: breathe 3.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: translateY(-.5px); } }
+.ground { animation: ground 3.6s ease-in-out infinite; }
+@keyframes ground { 50% { transform: scaleX(.94); } }
+#buddy.work .breath { animation: none; }
+#buddy.work .whole { animation: sway 1.6s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: translateX(-.5px); } 50% { transform: translateX(.5px); } }
+#buddy.work .bod { animation: bounce .5s ease-in-out infinite; }
+@keyframes bounce { 50% { transform: translateY(-1px); } }
+#buddy.work .leg-a { animation: lift .5s steps(1) infinite; }
+#buddy.work .leg-b { animation: lift .5s steps(1) -.25s infinite; }
+@keyframes lift { 0% { transform: translateY(-1px); } 50% { transform: translateY(0); } }
+#buddy.work .ground { animation: ground-work .5s ease-in-out infinite; }
+@keyframes ground-work { 50% { transform: scaleX(.86); } }
+#buddy.work .crumbs rect { opacity: 0; animation: crumb 1.8s steps(1) infinite; }
+#buddy.work .crumbs rect:nth-child(2) { animation-delay: .3s; }
+#buddy.work .crumbs rect:nth-child(3) { animation-delay: .6s; }
+#buddy.work .crumbs rect:nth-child(4) { animation-delay: .9s; }
+#buddy.work .crumbs rect:nth-child(5) { animation-delay: 1.2s; }
+@keyframes crumb { 0% { opacity: 1; } 75% { opacity: 0; } }
+#buddy.yay .whole { animation: jump .8s ease-out; }
+@keyframes jump { 0%, 100% { transform: translateY(0); } 12% { transform: translateY(.5px); } 45% { transform: translateY(-3px); } 90% { transform: translateY(-.5px); } }
+#buddy.yay .ground { animation: ground-jump .8s ease-out; }
+@keyframes ground-jump { 0%, 100% { transform: scaleX(1); } 45% { transform: scaleX(.6); } }
+#buddy.oops .whole { animation: oops .5s steps(2) 3; }
+@keyframes oops { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-1px); } }
+#buddy.oops .bod { animation: droop .6s ease-out forwards; }
+@keyframes droop { to { transform: translateY(1px); } }
+.sweat { animation: drip 1.4s steps(3) infinite; }
+@keyframes drip { 0% { transform: translateY(0); } 100% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  #buddy, #buddy * { animation: none !important; }
+  #buddy.work .crumbs rect { opacity: 1; }
+  #buddy.oops .bod { transform: translateY(1px); }
+}
+
+@media (max-width: 900px) {
+  body { padding: 18px 20px 14px; gap: 14px; }
+  #say { font-size: 21px; }
+  .steps { --gap: 14px; }
+  .btn { font-size: 14px; padding: 13px 4px 11px; }
+  .split { gap: 22px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <svg id="buddy" viewBox="0 0 22 13" data-face="n" aria-hidden="true">
+    <g class="ground" fill="#1F1E1D">
+      <ellipse cx="8.5" cy="11.5" rx="6.6" ry="1" fill-opacity=".06"/>
+      <ellipse cx="8.5" cy="11.5" rx="4.4" ry=".6" fill-opacity=".08"/>
+    </g>
+    <g class="whole">
+      <g class="breath">
+        <g class="leg-a">
+          <rect x="4" y="8" width="1" height="3" fill="#C4633F"/><rect x="9" y="8" width="1" height="3" fill="#C4633F"/>
+          <rect x="4" y="10" width="1" height="1" fill="#9E4C2E"/><rect x="9" y="10" width="1" height="1" fill="#9E4C2E"/>
+        </g>
+        <g class="leg-b">
+          <rect x="6" y="8" width="1" height="3" fill="#C4633F"/><rect x="11" y="8" width="1" height="3" fill="#C4633F"/>
+          <rect x="6" y="10" width="1" height="1" fill="#9E4C2E"/><rect x="11" y="10" width="1" height="1" fill="#9E4C2E"/>
+        </g>
+        <g class="bod">
+          <rect x="13" y="2" width="1" height="7" fill="#B0573A"/>
+          <rect x="14" y="5" width="1" height="2" fill="#B0573A"/>
+          <rect x="4" y="8" width="9" height="1" fill="#A24F2F"/>
+          <rect x="13" y="8" width="1" height="1" fill="#A24F2F"/>
+        </g>
+        <g class="bod">
+          <rect x="3" y="1" width="10" height="7" fill="#D97757"/>
+          <rect x="3" y="1" width="10" height="1" fill="#EC9A7E"/>
+          <rect x="3" y="2" width="1" height="5" fill="#E88D6E"/>
+          <rect x="4" y="7" width="9" height="1" fill="#C96A48"/>
+          <rect x="12" y="2" width="1" height="5" fill="#C96A48"/>
+          <rect x="2" y="4" width="1" height="2" fill="#E88D6E"/>
+          <rect x="13" y="4" width="1" height="2" fill="#C96A48"/>
+          <g class="eyes e-n" fill="#1F1E1D"><rect x="5" y="3" width="1" height="2"/><rect x="10" y="3" width="1" height="2"/></g>
+          <g class="eyes e-h" fill="#1F1E1D">
+            <rect x="4" y="4" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/>
+            <rect x="9" y="4" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="11" y="4" width="1" height="1"/>
+          </g>
+          <g class="eyes e-x" fill="#1F1E1D">
+            <rect x="4" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/>
+            <rect x="9" y="3" width="1" height="1"/><rect x="11" y="3" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/>
+          </g>
+        </g>
+      </g>
+      <g class="sweat" fill="#7DB3E0"><rect x="15" y="0" width="1" height="1"/><rect x="14" y="1" width="3" height="2"/></g>
+    </g>
+    <g class="crumbs" fill="#1F1E1D">
+      <rect x="16" y="9" width="2" height="1"/>
+      <rect x="19" y="9" width="1" height="1"/>
+      <rect x="17" y="7" width="1" height="1"/>
+      <rect x="20" y="6" width="2" height="1"/>
+      <rect x="18" y="4" width="1" height="1"/>
+    </g>
+  </svg>
+  <div>
+    <div class="title">블로그 초안 버디<b id="dry" hidden>연습 모드</b></div>
+    <div id="say">오늘은 뭘 써 볼까요?</div>
+    <div class="meta"><span id="timer"></span><button class="link" id="whybtn" hidden>왜 오래 걸려요?</button></div>
+  </div>
+</header>
+
+<section class="target">
+  <label for="pick">쓸 글</label>
+  <select id="pick"></select>
+</section>
+
+<section class="steps">
+  <div class="step">
+    <span class="num">1</span>
+    <button class="btn primary" id="draft">초안 만들어조우</button>
+    <p class="hint" id="h1">10~30분 걸려요. 창을 닫아도 계속 써요.</p>
+  </div>
+  <div class="step">
+    <span class="num">2</span>
+    <button class="btn plain" id="open">원고 열어 보기</button>
+    <div id="pv"></div>
+  </div>
+  <div class="step">
+    <span class="num">3</span>
+    <button class="btn plain" id="login">로그인 화면 열기</button>
+    <p class="hint">Aside에서 로그인한 뒤 올리기를 눌러 주세요.</p>
+  </div>
+  <div class="step">
+    <span class="num">4</span>
+    <button class="btn primary" id="upload">올리기</button>
+    <p class="hint" id="h3"></p>
+  </div>
+</section>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" id="tab-main" aria-selected="true">발행 일정·진행 기록<span class="live" id="live" hidden>진행 중</span></button>
+  <button role="tab" id="tab-plan" aria-selected="false">기획 의도·본문</button>
+  <span class="back">Esc나 마우스 뒤로 버튼으로 돌아가요</span>
+</nav>
+
+<main class="split" id="main">
+  <section class="pane">
+    <h2>발행 일정</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>날짜</th><th>키워드</th><th>상태</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+  <section class="pane">
+    <h2>진행 기록 <small id="logpath"></small></h2>
+    <div id="why" hidden></div>
+    <div class="scroll" id="logbox">
+      <ul id="log"><li class="empty">아직 조용해요. 버튼을 누르면 여기에 하나씩 쌓여요.</li></ul>
+      <div id="result"></div>
+    </div>
+  </section>
+</main>
+
+<main class="split" id="plan">
+  <section class="pane">
+    <h2>원래 기획 의도</h2>
+    <div class="scroll doc" id="intent"></div>
+  </section>
+  <section class="pane">
+    <h2>본문</h2>
+    <div class="scroll doc" id="doc"></div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let rows = [], selected = null, preview = null, job = null, seen = 0, jobKey = null, offset = 0, loginAsked = false, whyTick = 0;
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  return r.json();
+}
+
+function statusClass(s) {
+  if (s.startsWith("대기")) return "st-wait";
+  if (s.includes("업로드")) return "st-up";
+  return "st-draft";
+}
+
+async function loadSchedule() {
+  const data = await api("/api/schedule");
+  rows = data.rows;
+  if (!rows.some(r => r.date === selected)) selected = data.default;
+  $("pick").innerHTML = "";
+  for (const r of rows) {
+    const o = new Option(`${r.date} · ${r.keyword}  (${r.status.split(",")[0]})`, r.date);
+    $("pick").add(o);
+  }
+  $("rows").innerHTML = "";
+  for (const r of rows) {
+    const tr = document.createElement("tr");
+    tr.dataset.date = r.date;
+    for (const [text, cls] of [[r.date, ""], [r.keyword, ""], [r.status, statusClass(r.status)]]) {
+      const td = document.createElement("td");
+      td.textContent = text;
+      td.title = text;
+      if (cls) td.className = cls;
+      tr.append(td);
+    }
+    tr.onclick = () => select(r.date);
+    $("rows").append(tr);
+  }
+  select(selected, false);
+}
+
+async function loadPreview(date) {
+  preview = null;
+  const r = row();
+  if (r && r.ready) preview = (await api(`/api/preview?date=${encodeURIComponent(date)}`)).preview;
+  if (date !== selected) return;
+  const pv = $("pv");
+  pv.textContent = "";
+  if (!preview) { pv.textContent = "원고가 생기면 제목·소제목·그림이 여기에 보여요."; return; }
+  const add = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
+  const heads = add("ul", "h", ""), imgs = add("ul", "i", "");
+  for (const h of preview.headings) { const li = add("li", "", h); li.title = h; heads.append(li); }
+  for (const n of preview.images) { const li = add("li", "", n.replace(/^.*?-(?=\d\d-)/, "")); li.title = n; imgs.append(li); }
+  pv.append(add("div", "t", preview.title),
+            add("div", "m", `소제목 ${preview.headings.length}개 · 그림 ${preview.images.length}장 · 공백 제외 ${preview.chars.toLocaleString()}자`),
+            heads, imgs);
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+
+function inline(parent, text) {
+  text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/).forEach((p, i) => {
+    if (!p) return;
+    if (i % 2 === 0) return parent.append(p);
+    if (p[0] === "`") parent.append(el("code", "", p.slice(1, -1)));
+    else if (p[0] === "[") {
+      const [, t, u] = p.match(/^\[(.*?)\]\((.*)\)$/);
+      const a = el("span", "a", t);
+      a.title = u;
+      parent.append(a);
+    } else {
+      const b = el("b");
+      inline(b, p.slice(2, -2));
+      parent.append(b);
+    }
+  });
+}
+
+function block(b) {
+  const [t, x] = [b.t, b.x];
+  if (t === "h2" || t === "h3") return el(t === "h2" ? "h3" : "h4", "", x[0]);
+  if (t === "code") return el("pre", "", x[0]);
+  if (t === "img") { const e = el("div", "fig", `그림: ${x[0]}`); e.title = x[0]; return e; }
+  let e;
+  if (t === "ul" || t === "ol") {
+    e = el(t);
+    for (const li of x) inline(e.appendChild(el("li")), li);
+  } else if (t === "table") {
+    e = el("table");
+    x.forEach((cells, i) => {
+      const tr = e.appendChild(el("tr"));
+      for (const c of cells) inline(tr.appendChild(el(i ? "td" : "th")), c);
+    });
+  } else {
+    e = el(t === "cap" ? "div" : "p", t === "cap" ? "cap" : "");
+    inline(e, x.join("\n"));
+  }
+  return e;
+}
+
+async function loadPlan(date) {
+  const data = await api(`/api/plan?date=${encodeURIComponent(date)}`);
+  if (date !== selected) return;
+  const intent = $("intent"), doc = $("doc"), p = data.plan, d = data.draft;
+  intent.textContent = "";
+  doc.textContent = "";
+  const secs = p ? [["기획안", p.plan], ["일정 비고", p.note ? [["", p.note]] : []], ["검색 조사", p.serp], ["키워드 검증", p.items]] : [];
+  for (const [name, list] of secs.filter(s => s[1].length)) {
+    const dl = el("dl");
+    for (const [k, v] of list) {
+      if (k) dl.append(el("dt", "", k));
+      inline(dl.appendChild(el("dd")), v);
+    }
+    intent.append(el("div", "sec", name), dl);
+  }
+  if (!intent.children.length) intent.append(el("div", "none", "남아 있는 기획 자료가 없어요."));
+  if (!d) { doc.append(el("div", "none", "원고가 생기면 본문이 여기에 보여요.")); return; }
+  doc.append(el("div", "doc-title", d.title));
+  for (const b of d.blocks) doc.append(block(b));
+}
+
+function setPlan(open, fromHistory = false) {
+  if (open === document.body.classList.contains("plan-open")) return;
+  document.body.classList.toggle("plan-open", open);
+  $("tab-main").setAttribute("aria-selected", !open);
+  $("tab-plan").setAttribute("aria-selected", open);
+  if (fromHistory) return;
+  if (open) history.pushState({plan: true}, "", "#plan");
+  else if (history.state && history.state.plan) history.back();
+}
+
+function select(date, scroll = true) {
+  selected = date;
+  $("pick").value = date;
+  loadPreview(date);
+  loadPlan(date);
+  for (const tr of $("rows").children) {
+    tr.classList.toggle("on", tr.dataset.date === date);
+    if (scroll && tr.dataset.date === date) tr.scrollIntoView({block: "nearest"});
+  }
+  render();
+}
+
+function row() { return rows.find(r => r.date === selected); }
+
+function clock(sec) {
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function elapsed() {
+  if (!job) return 0;
+  return ((job.ended || Date.now() / 1000 + offset) - job.started);
+}
+
+function mood() {
+  const running = job && job.state === "running";
+  if (running && job.kind === "draft") {
+    const m = Math.floor(elapsed() / 60);
+    return ["work", "n", m ? `초안 쓰는 중이에요… ${m}분째` : "초안 쓰기 시작했어요"];
+  }
+  if (running) return ["work", "n", job.edit ? `글 #${job.edit}을 고쳐 올리는 중이에요…` : "블로그에 올리는 중이에요…"];
+  if (loginAsked) return ["", "n", "로그인하고 오세요. 기다릴게요."];
+  if (!job) return ["", "n", "오늘은 뭘 써 볼까요?"];
+  return {
+    done: job.kind === "draft" ? ["yay", "h", "다 썼어요! 원고를 확인해 주세요."] : ["yay", "h", job.edit ? `글 #${job.edit}을 고쳐 올렸어요!` : "비공개로 올렸어요!"],
+    login: ["oops", "x", "로그인이 먼저예요. 3번을 눌러 주세요."],
+    error: ["oops", "x", job.result.startsWith("Claude 로그인") ? "Claude 로그인이 풀렸어요." : "앗, 꼬였어요. 기록을 봐 주세요."],
+    stopped: ["", "n", "멈췄어요. 언제든 다시 해요."],
+    blocked: ["oops", "x", "막혀서 멈췄어요. 결과를 봐 주세요."],
+  }[job.state];
+}
+
+function render() {
+  const running = job && job.state === "running";
+  const [cls, face, say] = mood();
+  $("live").hidden = !running;
+  document.title = job && job.state === "blocked" ? "막힘 · 블로그 초안 버디" : "블로그 초안 버디";
+  const b = $("buddy");
+  if (b.getAttribute("class") !== cls) b.setAttribute("class", cls);
+  b.dataset.face = face;
+  $("say").textContent = say;
+  $("whybtn").hidden = !(job && job.kind === "draft");
+  $("timer").textContent = job ? `${job.kind === "draft" ? "초안" : "올리기"} · ${clock(elapsed())}${running ? "" : " 걸림"}` : "";
+  const r = row();
+  $("draft").disabled = running || !r;
+  $("draft").textContent = r && r.ready ? "다시 써 줘조우" : "초안 만들어조우";
+  $("h1").textContent = r && r.ready ? "원고 폴더를 고쳐 써요. 10~30분 걸려요." : "10~30분 걸려요. 창을 닫아도 계속 써요.";
+  $("open").disabled = !r || !r.ready;
+  $("upload").disabled = running || !r || !r.ready;
+  $("upload").textContent = r && r.post_id ? `고쳐 올리기 (#${r.post_id})` : "올리기";
+  $("h3").textContent = !r || !r.ready ? "원고 폴더가 생기면 누를 수 있어요."
+    : r.post_id ? `원고를 먼저 확인해 주세요. 글 #${r.post_id}을 찾아 덮어써요. 새 글은 안 만들어요.`
+    : `원고를 먼저 확인해 주세요. ${r.folder} 폴더를 비공개로 올려요.`;
+  const stopShown = !!(running && job.kind === "draft");
+  if (stopShown !== !!$("stop")) {
+    if (stopShown) {
+      const s = document.createElement("button");
+      s.id = "stop";
+      s.textContent = "멈추기";
+      s.onclick = () => api("/api/stop", {});
+      $("h1").after(s);
+    } else $("stop").remove();
+  }
+}
+
+async function loadWhy() {
+  const data = await api("/api/why");
+  const box = $("why");
+  box.textContent = "";
+  const head = el("div", "head", "왜 오래 걸리나요");
+  const right = el("small", "", `${new Date().toTimeString().slice(0, 5)} 기준 · `);
+  const close = el("button", "link", "닫기");
+  close.onclick = () => { box.hidden = true; };
+  right.append(close);
+  head.append(right);
+  const ul = el("ul");
+  for (const l of data.lines) {
+    if (l.k === "slow" && !ul.querySelector(".slow")) ul.append(el("li", "sub", "오래 걸린 단계"));
+    ul.append(el("li", l.k, l.s));
+  }
+  if (!data.lines.length) ul.append(el("li", "", "볼 기록이 없어요. 초안을 돌리면 여기서 확인할 수 있어요."));
+  box.append(head, ul);
+  box.hidden = false;
+}
+
+function addLines(lines) {
+  for (const l of lines) {
+    const li = document.createElement("li");
+    li.className = l.k;
+    li.textContent = l.s;
+    $("log").append(li);
+  }
+  $("logbox").scrollTop = $("logbox").scrollHeight;
+}
+
+async function poll() {
+  try {
+    const data = await api(`/api/state?since=${seen}`);
+    $("dry").hidden = !data.dry;
+    offset = data.now - Date.now() / 1000;
+    const j = data.job;
+    if (j) {
+      const key = `${j.kind}${j.started}`;
+      if (key !== jobKey) {
+        if (j.lines.length && seen) { seen = 0; return poll(); }
+        jobKey = key;
+        $("why").hidden = true;
+        $("log").innerHTML = "";
+        $("logpath").textContent = j.log;
+      }
+      const wasRunning = job && job.state === "running";
+      job = j;
+      if (j.lines.length) addLines(j.lines);
+      seen = j.total;
+      if (!$("why").hidden && j.state === "running" && ++whyTick % 5 === 0) loadWhy();
+      $("result").textContent = j.state === "running" ? "" : j.result;
+      if (wasRunning && j.state !== "running") { $("logbox").scrollTop = $("logbox").scrollHeight; await loadSchedule(); }
+    }
+  } catch (e) {}
+  render();
+}
+
+$("pick").onchange = e => select(e.target.value);
+$("tab-main").onclick = () => setPlan(false);
+$("tab-plan").onclick = () => setPlan(true);
+window.onpopstate = e => setPlan(!!(e.state && e.state.plan), true);
+document.addEventListener("keydown", e => {
+  const typing = e.target.matches("input, textarea, select");
+  if ((e.key === "Escape" || (e.key === "Backspace" && !typing)) && document.body.classList.contains("plan-open")) setPlan(false);
+});
+if (location.hash) history.replaceState(null, "", location.pathname);
+$("draft").onclick = async () => { if (row().ready && !confirm("이미 있는 원고를 고쳐 써요. 옛 이미지는 새 이미지가 생기면 지워져요. 계속할까요?")) return; setPlan(false); loginAsked = false; seen = 0; await api("/api/draft", {date: selected}); poll(); };
+$("upload").onclick = async () => { setPlan(false); loginAsked = false; seen = 0; await api("/api/upload", {date: selected}); poll(); };
+$("whybtn").onclick = loadWhy;
+$("open").onclick = () => api("/api/open", {date: selected});
+$("login").onclick = async () => { await api("/api/login", {}); loginAsked = true; render(); };
+
+loadSchedule().then(poll);
+setInterval(poll, 1000);
+</script>
+</body>
+</html>

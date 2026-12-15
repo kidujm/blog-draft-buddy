@@ -1,0 +1,8 @@
+settings.json
+draft_prompt.md
+.server.json
+logs/
+__pycache__/
+*.pyc
+sample/**/미리보기_*.html
+.omc/
